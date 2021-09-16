@@ -825,6 +825,7 @@ function d20plusImporter () {
 
 				function workerFn() {
 					if (!importQueue.length) {
+						$btnCancel.text("OK");
 						handleWorkerComplete();
 						return;
 					}

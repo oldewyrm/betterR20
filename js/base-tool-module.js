@@ -443,6 +443,7 @@ function baseToolModule () {
 							// queue up the next import
 							lastTimeout = setTimeout(doImport, timeout);
 						} else {
+							$btnCancel.text("OK");
 							$name.text("Import complete!");
 							$remain.text(`${queue.length} remaining.`);
 						}
