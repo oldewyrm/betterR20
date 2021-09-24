@@ -266,9 +266,14 @@ const betteR205etoolsMain = function () {
 		"_name": "Import",
 		"baseSiteUrl": {
 			"name": "5e Tools Website (reload to apply changes)",
-			"default": "https://5etools-mirror-1.github.io",
-			"_type": "String",
+			"default": "https://5e.tools/",
+			"_type": "_WEBSITEMIRRORS",
 			"_player": true
+		},
+		"whispermode": {
+			"name": "Sheet Whisper Mode on Import",
+			"default": "Toggle (Default GM)",
+			"_type": "_WHISPERMODE"
 		},
 		"allSourcesIncludeUnofficial": {
 			"name": `Include Unofficial (UA/etc) Content in "Import Monsters From All Sources" List`,
@@ -453,6 +458,10 @@ const betteR205etoolsMain = function () {
 	d20plus.advantageModes = ["Toggle (Default Advantage)", "Toggle", "Toggle (Default Disadvantage)", "Always", "Query", "Never"];
 	d20plus.whisperModes = ["Toggle (Default GM)", "Toggle (Default Public)", "Always", "Query", "Never"];
 	d20plus.damageModes = ["Auto Roll", "Don't Auto Roll"];
+	d20plus.websiteMirrors = [
+		"https://5e.tools/",
+		"https://5etools-mirror-1.github.io/"
+	];
 
 	d20plus.formulas = {
 		_options: ["--Empty--", "AC", "HP", "Passive Perception", "Spell DC"],

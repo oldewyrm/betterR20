@@ -387,6 +387,26 @@ function baseConfig() {
 							toAdd.append(td);
 							break;
 						}
+						case "_WEBSITEMIRRORS": {
+							if (ADDITIONAL_MIRROR && typeof ADDITIONAL_MIRROR === 'string' && ADDITIONAL_MIRROR.length > 0) {
+								d20plus.websiteMirrors.push(ADDITIONAL_MIRROR);
+							}
+
+							const $field = $(`<select id="conf_field_${idx}" class="cfg_grp_${cfgK}" data-item="${grpK}">${d20plus.websiteMirrors.map(mode => `<option value="${mode}">${mode}</option>`)}</select>`);
+
+							const cur = d20plus.cfg.get(cfgK, grpK);
+							if (cur !== undefined) {
+								$field.val(cur);
+							}
+
+							configFields[cfgK][grpK] = () => {
+								return $field.val();
+							};
+
+							const td = $(`<td/>`).append($field);
+							toAdd.append(td);
+							break;
+						}
 						case "_enum": { // for generic String enums not covered above
 							const $field = $(`<select id="conf_field_${idx}" class="cfg_grp_${cfgK}" data-item="${grpK}">${d20plus.cfg.getCfgEnumVals(cfgK, grpK).map(it => `<option value="${it}">${it}</option>`)}</select>`);
 
