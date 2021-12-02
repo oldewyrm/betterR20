@@ -1,6 +1,141 @@
 function d20plusBackgrounds () {
 	d20plus.backgrounds = {};
 
+	const _toolProficiencies = [
+		"alchemist's supplies",
+		"artisan's tools",
+		"brewer's supplies",
+		"calligrapher's supplies",
+		"carpenter's tools",
+		"cartographer's tools",
+		"cobbler's tools",
+		"cook's utensils",
+		"disguise kit",
+		"forgery kit",
+		"gaming set",
+		"glassblower's tools",
+		"herbalism kit",
+		"jeweler's tools",
+		"leatherworker's tools",
+		"mason's tools",
+		"musical instrument",
+		"navigator's tools",
+		"painter's supplies",
+		"poisoner's kit",
+		"potter's tools",
+		"smith's tools",
+		"thieves' tools",
+		"tinker's tools",
+		"weaver's tools",
+		"woodcarver's tools",
+		"vehicle (air)",
+		"vehicle (land)",
+		"vehicle (water)"
+	];
+
+	// Shamelessly ripped off from Parser.skillProficienciesToFull
+	d20plus.backgrounds._parseProficiencies = function (proficiencies, possibleProficiencies) {
+		function parseSingle (prof) {
+			const maxProfs = possibleProficiencies.length;
+			if (prof.any) {
+				prof = MiscUtil.copy(prof);
+				prof.choose = {"from": Object.keys(possibleProficiencies), "count": prof.any};
+				delete prof.any;
+			}
+	
+			const keys = Object.keys(prof).sort(SortUtil.ascSortLower);
+	
+			const ixChoose = keys.indexOf("choose");
+			if (~ixChoose) keys.splice(ixChoose, 1);
+	
+			const baseStack = [];
+			keys.filter(k => prof[k]).forEach(k => baseStack.push(k.toTitleCase()));
+	
+			const chooseStack = [];
+			if (~ixChoose) {
+				const chObj = prof.choose;
+				if (chObj.from.length === maxProfs) {
+					chooseStack.push(`choose any ${!chObj.count || chObj.count === 1 ? "skill" : chObj.count}`);
+				} else {
+					chooseStack.push(`choose ${chObj.count || 1} from ${chObj.from.map(it => it.toTitleCase()).joinConjunct(", ", " and ")}`);
+				}
+			}
+	
+			const base = baseStack.joinConjunct(", ", " and ");
+			const choose = chooseStack.join(""); // this should currently only ever be 1-length
+	
+			if (baseStack.length && chooseStack.length) return `${base}; and ${choose}`;
+			else if (baseStack.length) return base;
+			else if (chooseStack.length) return choose;
+		}
+	
+		return proficiencies.map(parseSingle).join(" <i>or</i> ");
+	};
+	d20plus.backgrounds._parseSkillProficiencies = function (skillProficiencies) {
+		return d20plus.backgrounds._parseProficiencies(skillProficiencies, Parser.SKILL_TO_ATB_ABV);
+	};
+	d20plus.backgrounds._parseToolProficiencies = function (toolProficiencies) {
+		return d20plus.backgrounds._parseProficiencies(toolProficiencies, _toolProficiencies);
+	};
+
+	// Shamelessly ripped off from Parser.skillProficienciesToFull
+	d20plus.backgrounds._getAllProficiencies = function (proficiencies, possibleProficiencies) {
+		function parseSingle (prof) {
+			const maxProfs = possibleProficiencies.length;
+			if (prof.any) {
+				prof = MiscUtil.copy(prof);
+				prof.choose = {"from": Object.keys(possibleProficiencies), "count": prof.any};
+				delete prof.any;
+			}
+
+			const keys = Object.keys(prof).sort(SortUtil.ascSortLower);
+
+			const ixChoose = keys.indexOf("choose");
+			if (~ixChoose) keys.splice(ixChoose, 1);
+
+			const stack = [];
+			keys.filter(k => prof[k]).forEach(k => stack.push(k.toTitleCase()));
+
+			if (~ixChoose) {
+				const chObj = prof.choose;
+				if (chObj.from.length === maxProfs) {
+					stack.push("Any");
+				} else {
+					chObj.from.map(it => stack.push(it.toTitleCase()));
+				}
+			}
+
+			return stack;
+		}
+
+		const allProfs = [];
+		proficiencies.map(parseSingle).forEach(it => allProfs.push(...it));
+		return [...new Set(allProfs.sort())];
+	};
+	d20plus.backgrounds._getAllSkillProficiencies = function (skillProficiencies) {
+		return d20plus.backgrounds._getAllProficiencies(skillProficiencies, Parser.SKILL_TO_ATB_ABV);
+	};
+	d20plus.backgrounds._getAllToolProficiencies = function (toolProficiencies) {
+		return d20plus.backgrounds._getAllProficiencies(toolProficiencies, _toolProficiencies);
+	};
+
+	d20plus.backgrounds._groupOptions = ["Alphabetical", "Source"];
+	d20plus.backgrounds._listCols = ["name", "skill", "tool", "source"];
+	d20plus.backgrounds._listItemBuilder = (it) => `
+		<span class="name col-2" title="name">${it.name}</span>
+		<span class="skill col-4" title="skill">${d20plus.backgrounds._parseSkillProficiencies(it.skillProficiencies)}</span>
+		<span class="tool col-4" title="tool">${d20plus.backgrounds._parseToolProficiencies(it.toolProficiencies || [])}</span>
+		<span title="source [Full source name is ${Parser.sourceJsonToFull(it.source)}]" class="source col-1">SRC[${Parser.sourceJsonToAbv(it.source)}]</span>`;
+	d20plus.backgrounds._listIndexConverter = (bg) => {
+		return {
+			name: bg.name.toLowerCase(),
+			skill: d20plus.backgrounds._getAllSkillProficiencies(bg.skillProficiencies).map(s => s.toLowerCase()),
+			tool: d20plus.backgrounds._getAllToolProficiencies(bg.toolProficiencies || []).map(t => t.toLowerCase()),
+			source: Parser.sourceJsonToAbv(bg.source).toLowerCase(),
+		};
+	};
+
+	// Import Backgrounds button was clicked
 	d20plus.backgrounds.button = function (forcePlayer) {
 		const playerMode = forcePlayer || !window.is_gm;
 		const url = playerMode ? $("#import-backgrounds-url-player").val() : $("#import-backgrounds-url").val();
@@ -14,7 +149,11 @@ function d20plusBackgrounds () {
 					data.background,
 					handoutBuilder,
 					{
+						groupOptions: d20plus.backgrounds._groupOptions,
 						forcePlayer,
+						listItemBuilder: d20plus.backgrounds._listItemBuilder,
+						listIndex: d20plus.backgrounds._listCols,
+						listIndexConverter: d20plus.backgrounds._listIndexConverter,
 					},
 				);
 			});
