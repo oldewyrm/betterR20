@@ -57,11 +57,11 @@ function d20plusBackgrounds () {
 				if (chObj.from.length === maxProfs) {
 					chooseStack.push(`choose any ${!chObj.count || chObj.count === 1 ? "skill" : chObj.count}`);
 				} else {
-					chooseStack.push(`choose ${chObj.count || 1} from ${chObj.from.map(it => it.toTitleCase()).joinConjunct(", ", " and ")}`);
+					chooseStack.push(`choose ${chObj.count || 1} from ${chObj.from.map(it => it.toTitleCase()).join(", ")}`);
 				}
 			}
 	
-			const base = baseStack.joinConjunct(", ", " and ");
+			const base = baseStack.join(", ");
 			const choose = chooseStack.join(""); // this should currently only ever be 1-length
 	
 			if (baseStack.length && chooseStack.length) return `${base}; and ${choose}`;
@@ -123,7 +123,7 @@ function d20plusBackgrounds () {
 	d20plus.backgrounds._listCols = ["name", "skill", "tool", "source"];
 	d20plus.backgrounds._listItemBuilder = (it) => `
 		<span class="name col-2" title="name">${it.name}</span>
-		<span class="skill col-4" title="skill">${d20plus.backgrounds._parseSkillProficiencies(it.skillProficiencies)}</span>
+		<span class="skill col-3" title="skill">${d20plus.backgrounds._parseSkillProficiencies(it.skillProficiencies)}</span>
 		<span class="tool col-4" title="tool">${d20plus.backgrounds._parseToolProficiencies(it.toolProficiencies || [])}</span>
 		<span title="source [Full source name is ${Parser.sourceJsonToFull(it.source)}]" class="source col-1">SRC[${Parser.sourceJsonToAbv(it.source)}]</span>`;
 	d20plus.backgrounds._listIndexConverter = (bg) => {
