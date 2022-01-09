@@ -1,5 +1,32 @@
 function d20plusFeats () {
 	d20plus.feats = {};
+	let loggedOne = false;
+
+	d20plus.feats._listCols = ["name", "ability", "prerequisite", "source"];
+	d20plus.feats._listItemBuilder = (it) => `
+		<span class="name col-2" title="name">${it.name}</span>
+		<span class="ability col-4" title="ability">some ability</span>
+		<span class="prerequisite col-3" title="prerequisite">some prerequisite</span>
+		<span title="source [Full source name is ${Parser.sourceJsonToFull(it.source)}]" class="source col-1">SRC[${Parser.sourceJsonToAbv(it.source)}]</span>`;
+	/*
+	d20plus.feats._listItemBuilder = (it) => `
+		<span class="name col-2" title="name">${it.name}</span>
+		<span class="ability col-4" title="skill">${d20plus.backgrounds._parseSkillProficiencies(it.skillProficiencies)}</span>
+		<span class="prerequisite col-3" title="tool">${d20plus.backgrounds._parseToolProficiencies(it.toolProficiencies || [])}</span>
+		<span title="source [Full source name is ${Parser.sourceJsonToFull(it.source)}]" class="source col-1">SRC[${Parser.sourceJsonToAbv(it.source)}]</span>`;
+	*/
+	d20plus.feats._listIndexConverter = (feat) => {
+		if (!loggedOne) {
+			loggedOne == true;
+			console.log("BJS - feat: " + JSON.stringify(feat));
+		}
+		return {
+			name: feat.name.toLowerCase(),
+			ability: "", //d20plus.feats._getAllSkillProficiencies(feat.skillProficiencies).map(s => s.toLowerCase()),
+			prerequisite: "", //d20plus.feats._getAllToolProficiencies(feat.toolProficiencies || []).map(t => t.toLowerCase()),
+			source: Parser.sourceJsonToAbv(feat.source).toLowerCase(),
+		};
+	};
 
 	// Import Feats button was clicked
 	d20plus.feats.button = function (forcePlayer) {
@@ -16,6 +43,9 @@ function d20plusFeats () {
 					handoutBuilder,
 					{
 						forcePlayer,
+						listItemBuilder: d20plus.feats._listItemBuilder,
+						listIndex: d20plus.feats._listCols,
+						listIndexConverter: d20plus.feats._listIndexConverter,
 					},
 				);
 			});
